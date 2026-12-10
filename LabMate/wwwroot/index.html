@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'">
+<title>Lab Mate</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="labmate.css">
+<link rel="stylesheet" href="feedback.css">
+<link rel="stylesheet" href="help.css">
+<link rel="stylesheet" href="fmbanner.css">
+<link rel="stylesheet" href="welcome-demo.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <svg class="mark" viewBox="1.4 1.4 21.2 21.2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M7.5 7 L7.5 16.5 L16.5 16.5"/><path class="mark-mid" d="M10.5 11.75 L14.5 11.75"/></svg>
+      <div class="brand-text">
+        <div class="word">Lab Mate</div>
+        <div class="ver" id="app-version"></div>
+      </div>
+      <button class="side-fold" id="side-fold" title="Fold the menu" aria-label="Fold the menu">‹</button>
+    </div>
+    <nav id="nav"></nav>
+    <button class="side-discord" id="side-discord" type="button" title="Join our Discord" data-i18n-title="page.shell.join_our_discord.tip">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 5.5A16 16 0 0 0 15.6 4.3l-.5 1a14.8 14.8 0 0 0-6.2 0l-.5-1a16 16 0 0 0-3.9 1.2C2 9.2 1.3 12.8 1.6 16.3a16 16 0 0 0 4.8 2.4l1-1.6a10 10 0 0 1-1.6-.8l.4-.3a11.4 11.4 0 0 0 11.6 0l.4.3a10 10 0 0 1-1.6.8l1 1.6a16 16 0 0 0 4.8-2.4c.4-4-.6-7.6-2.9-10.8ZM8.9 14.2c-.9 0-1.7-.9-1.7-2s.7-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Zm6.2 0c-.9 0-1.7-.9-1.7-2s.7-2 1.7-2 1.7.9 1.7 2-.7 2-1.7 2Z"/></svg>
+      <span data-i18n="page.shell.join_our_discord">Join Our Discord</span>
+    </button>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="crumbs"><span id="crumb-section">Lab</span><span class="sep">/</span><span id="crumb-page">Today's lab</span></div>
+      <div class="chips">
+        <span class="chip" id="chip-live" title=""><span class="dot"></span><span>labmate.gg</span></span>
+        <span class="chip" id="chip-game"><span class="dot"></span><span>Path of Exile</span></span>
+        <span class="chip" id="chip-log"><span class="dot"></span><span>Client.txt</span></span>
+      </div>
+    </header>
+
+    <div class="notice hidden" id="notice"></div>
+    <div class="content" id="content">
+      <section class="page on" id="page-map">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow" data-i18n="page.map.eyebrow">Lab</div>
+            <h1 data-i18n="page.map.title">Today's lab</h1>
+            <p class="lead" id="map-lead">A new lab every day at 00:00 UTC</p>
+          </div>
+        </div>
+
+        <div class="lab-top">
+          <div class="lab-count">
+            <div class="meter-label" data-i18n="page.map.labs_reset_in">Labs reset in</div>
+            <div class="lab-count-time" id="reset-in">00:00:00</div>
+            <div class="row-note" id="reset-at"></div>
+            <div class="row-note hidden" id="last-run"></div>
+          </div>
+          <div class="lab-tabs" id="lab-tabs" role="tablist"></div>
+        </div>
+
+        <div class="panel sm-panel">
+          <div class="panel-title"><span data-i18n="page.map.map">Map</span><span class="sm-sub" id="map-sub"></span><div class="lab-summary hidden" id="lab-summary"></div><button class="link-button" id="map-save" title="Save the map as a picture" data-i18n="page.map.map-save" data-i18n-title="page.map.save_the_map_as.tip">Save picture</button></div>
+          <div class="route-strip hidden" id="route-strip"></div>
+          <canvas class="sm-map" id="lab-map" width="1188" height="400"></canvas>
+          <div class="under-map">
+            <div class="take-row" id="take-row"></div>
+          </div>
+          <div class="planner hidden" id="planner"></div>
+          <div class="sm-note" id="map-saved"></div>
+          <div class="sm-note hidden" id="plan-tip" data-i18n="page.map.plan-tip">Click a room to see its guide</div>
+        </div>
+
+        <div class="panel sm-panel">
+          <div class="panel-title"><span id="plan-title" data-i18n="page.map.plan-title">Room guide</span><span class="sm-sub" id="plan-sub"></span><div class="step-card hidden" id="step-card"></div><button class="link-button hidden" id="plan-back" data-i18n="page.map.plan-back">Back to my room</button><span class="mode-switch hidden" id="view-switch" role="group" aria-label="Room view" style="margin-left:auto" data-i18n-aria="page.map.room_view.aria"><button class="mode" data-view="guide" data-i18n="page.map.room_guide">Room guide</button><button class="mode" data-view="blur" data-i18n="page.map.blurred_room">Blurred room</button><button class="mode" data-view="exact" data-i18n="page.map.exact_plan">Exact plan</button></span></div>
+          <div class="plan-holds hidden" id="plan-holds"></div>
+          <div class="sm-idle lab-empty-line" id="plan-idle">Enter the lab and each room's plan shows here</div>
+          <canvas class="sm-plan hidden" id="room-plan" width="1100" height="760"></canvas>
+          <div class="map-legend hidden" id="plan-legend">
+            <span data-i18n-html="page.map.legend.entry"><b class="sw sw-in"></b> Entry</span>
+            <span data-i18n-html="page.map.legend.exit"><b class="sw sw-next"></b> Route exit</span>
+            <span data-i18n-html="page.map.legend.doors"><b class="sw sw-door"></b> Other doors</span>
+            <span data-i18n-html="page.map.legend.hidden"><b class="sw sw-hidden"></b> Hidden door</span>
+            <span><b class="sw sw-shrine"></b> <span id="key-shrine">Dark shrine</span></span>
+          </div>
+        </div>
+        <div class="fmb-box hidden" id="fm-banner" data-close data-img="plan.jpg" data-href="https://firstmate.gg/?utm_source=labmate&amp;utm_medium=app&amp;utm_campaign=today"></div>
+      </section>
+
+      <section class="page" id="page-loot">
+        <div class="page-head"><div><div class="eyebrow" data-i18n="page.loot.eyebrow">Fate Cards</div><h1 data-i18n="page.loot.title">Loot tracker</h1><p class="lead" data-i18n="page.loot.lead">The currency each map's Fate boss was expected to drop, and the currency that really dropped</p></div>
+          <div class="lt-info"><div class="lt-info-title" data-i18n="page.loot.currency_only">Currency only</div><div class="lt-info-text" data-i18n="page.loot.anything_you_can_sell">Anything you can sell on Faustus's exchange: currency, divination cards, Essences, Fossils, Oils, Threads and more, at today's poe.ninja prices. Gear, uniques and gems aren't counted, on either side</div></div></div>
+      </section>
+      <section class="page" id="page-fates">
+        <div class="page-head"><div><div class="eyebrow" data-i18n="page.fates.eyebrow">Fate Cards</div><h1 data-i18n="page.fates.title">Settings</h1><p class="lead" data-i18n-html="page.fates.lead">Press the Fate Cards key (Ctrl) at a Fate cauldron and Lab Mate frames the card worth taking. It looks at the game once each time you press it<br><span class="fate-values-note">Values are averages: today's poe.ninja prices times typical drops. One boss can pay more or less</span></p></div></div>
+      </section>
+      <section class="page" id="page-support"></section>
+      <section class="page" id="page-ideas"></section>
+      <section class="page" id="page-feedback"></section>
+      <section class="page" id="page-settings">
+        <div class="page-head"><div><div class="eyebrow" data-i18n="page.settings.eyebrow">System</div><h1 data-i18n="page.settings.title">Settings</h1></div></div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="settings.language.title">Language</div>
+          <div class="row"><span class="row-text"><span class="row-label" data-i18n="settings.language.label">Language</span><span class="row-note" data-i18n="settings.language.note">Auto follows the language of your game</span></span><select class="fate-key" id="set-language" aria-label="Language" data-i18n-aria="settings.language.label"></select></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="page.settings.overlays.title">Overlays</div>
+          <label class="row"><span class="row-text"><span class="row-label" data-i18n="page.settings.show_overlays.label">Show overlays</span><span class="row-note" data-i18n="page.settings.show_overlays.note">The next door and the room guide, over the game. Clicks pass straight through</span></span><input type="checkbox" class="toggle" id="set-overlay"></label>
+          <label class="row"><span class="row-text"><span class="row-label" data-i18n="page.settings.room_guide_on_the.label">Room guide on the overlay</span><span class="row-note" data-i18n="page.settings.room_guide_on_the.note">A small plan of the room you're in, under the next door</span></span><input type="checkbox" class="toggle" id="set-overlay-guide"></label>
+          <div class="row"><span class="row-text"><span class="row-label" data-i18n="page.settings.side_of_the_screen.label">Side of the screen</span><span class="row-note" data-i18n="page.settings.side_of_the_screen.note">Where the overlays sit over the game</span></span>
+            <div class="mode-switch row-switch" role="group" aria-label="Side" data-i18n-aria="page.settings.side.aria">
+              <button class="mode side-left" data-i18n="page.settings.left">Left</button>
+              <button class="mode side-right" data-i18n="page.settings.right">Right</button>
+            </div>
+          </div>
+          <div class="row"><span class="row-text"><span class="row-label" data-i18n="page.settings.move_or_resize.label">Move or resize</span><span class="row-note" data-i18n="page.settings.move_or_resize.note">Hold Alt in the game, then drag to move and scroll to resize</span></span><button class="link-button" id="move-overlays" data-i18n="page.settings.move-overlays">Move overlays</button><button class="link-button" id="reset-overlays" data-i18n="page.settings.reset-overlays">Reset</button></div>
+        </div>
+        <div class="panel" id="voice-panel">
+          <div class="panel-title" data-i18n="page.settings.voice.title">Voice</div>
+          <label class="row"><span class="row-text"><span class="row-label" data-i18n="page.settings.spoken_directions.label">Spoken directions</span><span class="row-note" data-i18n="page.settings.spoken_directions.note">Says which door to take as you enter each room, like "north-east door"</span></span><input type="checkbox" class="toggle" id="set-voice"></label>
+        </div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="page.settings.route.title">Route</div>
+          <label class="row"><span class="row-text"><span class="row-label" data-i18n="page.settings.use_hidden_doors.label">Use hidden doors</span><span class="row-note" data-i18n="page.settings.use_hidden_doors.note">The route takes hidden doors when they're quicker. The room guide shows where each one is</span></span><input type="checkbox" class="toggle" id="set-hidden-doors"></label>
+          <label class="row"><span class="row-text"><span class="row-label" data-i18n="page.settings.straight_to_izaro_after.label">Straight to Izaro after the font shrine</span><span class="row-note" data-i18n="page.settings.straight_to_izaro_after.note">After the dark shrine that gives an extra Divine Font use, skip the other shrines</span></span><input type="checkbox" class="toggle" id="set-font-skip"></label>
+          <label class="row"><span class="row-text"><span class="row-label" data-i18n="page.settings.lab_run_timer.label">Lab run timer</span><span class="row-note" data-i18n="page.settings.lab_run_timer.note">A small clock on the overlay, from the plaza to Izaro's last room</span></span><input type="checkbox" class="toggle" id="set-lab-timer"></label>
+          <label class="row" id="row-exact-rooms"><span class="row-text"><span class="row-label" data-i18n="page.settings.exact_room_plan_test.label">Exact room plan (test)</span><span class="row-note" data-i18n="page.settings.exact_room_plan_test.note">Shows the plan of the very room you are in, with its dark shrine and the way through, in place of the usual room guide</span></span><input type="checkbox" class="toggle" id="set-exact-rooms"></label>
+        </div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="page.settings.windows.title">Windows</div>
+          <label class="row" id="row-start-windows"><span class="row-text"><span class="row-label" data-i18n="page.settings.start_with_windows.label">Start with Windows</span><span class="row-note" data-i18n="page.settings.start_with_windows.note">Lab Mate waits in the tray by the clock and wakes when you start Path of Exile</span></span><input type="checkbox" class="toggle" id="set-start-windows"></label>
+          <div class="row"><span class="row-text"><span class="row-label" data-i18n="page.settings.overlays_in_recordings.label">Overlays in recordings</span><span class="row-note" data-i18n="page.settings.overlays_in_recordings.note">Show or hide them in OBS, Discord and screenshots. You always see them</span></span><div class="mode-switch row-switch" role="group" aria-label="Overlays in recordings" data-i18n-aria="page.settings.overlays_in_recordings.aria"><button class="mode" type="button" id="rec-hide" data-i18n="page.settings.rec-hide">Hidden</button><button class="mode" type="button" id="rec-show" data-i18n="page.settings.rec-show">Shown</button></div></div>
+          <div class="row"><span class="row-text"><span class="row-label" id="set-game-state">Looking for the game</span><span class="row-note" id="set-game-folder"></span></span><button class="link-button hidden" id="set-choose-folder" data-i18n="page.settings.set-choose-folder">Choose folder</button></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-check">
+        <div class="page-head"><div><div class="eyebrow" data-i18n="page.check.eyebrow">System</div><h1 data-i18n="page.check.title">Setup check</h1><p class="lead" data-i18n="page.check.lead">Checks your game setup and tells you only what needs changing</p></div></div>
+        <div class="panel">
+          <div class="panel-title"><span data-i18n="page.check.your_setup">Your setup</span><button class="link-button" id="welcome-again" data-i18n="page.check.welcome-again">Show the welcome again</button><button class="link-button side-by-side" id="check-again" data-i18n="page.check.check-again">Check again</button></div>
+          <div id="check-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="page.check.good_to_know.title">Good to know</div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.check.where_lab_mate_is.label">Where Lab Mate is</span><span class="row-note" data-i18n="page.check.where_lab_mate_is.note">In the tray by the clock (under the ^ if Windows hides it). Click it to open this window; right-click it to quit</span></span></div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.check.moving_and_resizing_the.label">Moving and resizing the overlays</span><span class="row-note" id="alt-note">Hold Alt in the game, then drag to move and scroll to resize</span></span></div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.check.fate_cards.label">Fate Cards</span><span class="row-note" data-i18n="page.check.fate_cards.note">At a Fate cauldron, press the Fate Cards key (Ctrl) once over the cards. The best one gets a gold frame</span></span></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-does">
+        <div class="page-head"><div><div class="eyebrow" data-i18n="page.does.eyebrow">System</div><h1 data-i18n="page.does.title">What it does</h1><p class="lead" data-i18n="page.does.lead">A lab map, a room guide and an overlay, plus a helper for Fate cards. It follows your run from the game's log and never touches the game</p></div></div>
+        <div class="promise"><svg class="promise-mark" viewBox="0 0 48 56" aria-hidden="true"><path d="M24 3 L44 10 V27 C44 40 35 49 24 53 C13 49 4 40 4 27 V10 Z"/><path class="promise-tick" d="M15 28 L22 35 L34 21"/></svg><div class="promise-words"><div class="promise-by" data-i18n="page.does.the_first_mate_labs">The First Mate Labs promise</div><div class="promise-title" data-i18n="page.does.your_game_and_your">Your game and your PC stay yours</div><div class="promise-text" data-i18n="page.does.we_only_get_what">We only get what helps us fix Lab Mate. Never your name, your account or your files</div><div class="promise-more"><span data-i18n="page.does.never_touches_the_games">Never touches the game's memory or files</span><span data-i18n="page.does.never_presses_keys_or">Never presses keys or clicks</span><span data-i18n="page.does.looks_at_your_screen">Looks at your screen only when you press the Fate Cards key (Ctrl)</span></div></div></div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="page.does.what_lab_mate_does.title">What Lab Mate does</div>
+          <div class="point yes"><span class="point-mark">✓</span><span class="row-text"><span class="row-label" data-i18n="page.does.reads_the_games_log.label">Reads the game's log file</span><span class="row-note" data-i18n="page.does.reads_the_games_log.note">That's how it knows which lab room you just entered. It ignores chat and names</span></span></div>
+          <div class="point yes"><span class="point-mark">✓</span><span class="row-text"><span class="row-label" data-i18n="page.does.shows_overlays_on_top.label">Shows overlays on top of the game</span><span class="row-note" data-i18n="page.does.shows_overlays_on_top.note">The next door, the room guide and the Fate card frame. Your clicks pass straight through</span></span></div>
+          <div class="point yes"><span class="point-mark">✓</span><span class="row-text"><span class="row-label" data-i18n="page.does.looks_at_the_game.label">Looks at the game once each time you press the Fate Cards key</span><span class="row-note" data-i18n="page.does.looks_at_the_game.note">To frame the best Fate card, or after a Fate boss to note the currency on the ground. Only a small loot picture stays on your PC, for your Loot tracker</span></span></div>
+          <div class="point yes"><span class="point-mark">✓</span><span class="row-text"><span class="row-label" data-i18n="page.does.sends_us_what_helps.label">Sends us what helps fix and improve it</span><span class="row-note" data-i18n="page.does.sends_us_what_helps.note">Problems it runs into, the Fate loot you log and what you ask the helper. About lists exactly what</span></span></div>
+          <div class="point yes"><span class="point-mark">✓</span><span class="row-text"><span class="row-label" data-i18n="page.does.downloads_from_labmate_gg.label">Downloads from labmate.gg</span><span class="row-note" data-i18n="page.does.downloads_from_labmate_gg.note">Each day's lab, the voice, and updates to Lab Mate itself</span></span></div>
+          <div class="point yes"><span class="point-mark">✓</span><span class="row-text"><span class="row-label" data-i18n="page.does.keeps_its_files_in.label">Keeps its files in its own folder</span><span class="row-note" data-i18n="page.does.keeps_its_files_in.note">Your settings and the lab files. Uninstalling removes all of it</span></span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="page.does.what_it_never_does.title">What it never does</div>
+          <div class="point no"><span class="point-mark">✕</span><span class="row-text"><span class="row-label" data-i18n="page.does.touch_the_game.label">Touch the game</span><span class="row-note" data-i18n="page.does.touch_the_game.note">It never reads or changes the game's memory or files</span></span></div>
+          <div class="point no"><span class="point-mark">✕</span><span class="row-text"><span class="row-label" data-i18n="page.does.press_keys_or_click.label">Press keys or click for you</span></span></div>
+          <div class="point no"><span class="point-mark">✕</span><span class="row-text"><span class="row-label" data-i18n="page.does.look_at_your_screen.label">Look at your screen by itself</span><span class="row-note" data-i18n="page.does.look_at_your_screen.note">Only once each time you press the Fate Cards key</span></span></div>
+          <div class="point no"><span class="point-mark">✕</span><span class="row-text"><span class="row-label" data-i18n="page.does.sell_your_data_or.label">Sell your data or know who you are</span><span class="row-note" data-i18n="page.does.sell_your_data_or.note">No account, no sign-in, no name. Each copy has only a random number</span></span></div>
+          <div class="point no"><span class="point-mark">✕</span><span class="row-text"><span class="row-label" data-i18n="page.does.ask_for_administrator_rights.label">Ask for administrator rights</span></span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="page.does.how_accurate_it_is.title">How accurate it is</div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.does.the_lab_map.label">The lab map</span><span class="row-note" data-i18n="page.does.the_lab_map.note">A new map every day. If your run doesn't fit it, Lab Mate tells you instead of showing a wrong map</span></span></div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.does.which_room_you_are.label">Which room you are in</span><span class="row-note" data-i18n="page.does.which_room_you_are.note">Right about 98 times in 100. If it picks the wrong room, it corrects itself in the next room</span></span></div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.does.the_room_guide.label">The room guide</span><span class="row-note" data-i18n="page.does.the_room_guide.note">The usual shape of that kind of room and its doors. A guide, not a plan of your exact room</span></span></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-about">
+        <div class="page-head"><div><div class="eyebrow" data-i18n="page.about.eyebrow">System</div><h1 data-i18n="page.about.title">About</h1></div></div>
+        <div class="panel">
+          <div class="panel-title">Lab Mate</div>
+          <div class="row"><span class="row-label" data-i18n="page.about.version.label">Version</span><span class="row-value mono" id="about-version"></span></div>
+          <div class="row"><span class="row-text"><span class="row-label" data-i18n="page.about.updates.label">Updates</span><span class="row-note" id="about-update"></span><span class="row-note" id="about-feed"></span></span><button class="link-button" id="check-now" data-i18n="check.now">Check now</button></div>
+          <div class="row"><span class="row-label" data-i18n="page.about.made_by.label">Made by</span><span class="row-value">First Mate Labs LLC</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="page.about.what_lab_mate_sends.title">What Lab Mate sends us</div>
+          <div class="row"><span class="row-text"><span class="row-note" data-i18n="page.about.sends.note">Only to fix problems and make Lab Mate better. Never sold</span></span></div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.about.problems_it_runs_into.label">Problems it runs into</span><span class="row-note" data-i18n="page.about.problems_it_runs_into.note">What went wrong, the version and your screen size. Sometimes a tiny picture of just the Fate cards, never chat or names</span></span></div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.about.loot_from_fate_bosses.label">Loot from Fate bosses</span><span class="row-note" data-i18n="page.about.loot_from_fate_bosses.note">When you press the Fate Cards key (Ctrl) after a boss: the item names and counts, the Fates you invoked, the map's time and what Fate Cards expected. It shows what each Fate really pays</span></span></div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.about.how_much_its_used.label">How much it's used</span><span class="row-note" data-i18n="page.about.how_much_its_used.note">When a lab run ends, its difficulty and minutes, and how many Fate picks it framed. Just the numbers</span></span></div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.about.what_you_ask_the.label">What you ask the helper or put in a report</span><span class="row-note" data-i18n="page.about.what_you_ask_the.note">With your setup check and Lab Mate's log, minus your Windows user name</span></span></div>
+          <div class="point"><span class="point-mark">•</span><span class="row-text"><span class="row-label" data-i18n="page.about.a_random_number_for.label">A random number for this copy</span><span class="row-note" data-i18n="page.about.a_random_number_for.note">So one PC counts once. No name, no account</span></span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title" data-i18n="page.about.details.title">Details</div>
+          <div class="row"><span class="row-text"><span class="row-label" data-i18n="page.about.lab_mates_folder.label">Lab Mate's folder</span><span class="row-note mono" id="about-folder"></span></span></div>
+          <div class="row"><span class="row-text"><span class="row-label" data-i18n="page.about.built_with.label">Built with</span><span class="row-note" data-i18n="page.about.built_with.note">Inter and Geist Mono fonts (OFL), Microsoft WebView2, Velopack (MIT)</span></span></div>
+        </div>
+      </section>
+    </div>
+    <div class="ask-discord hidden" id="ask-discord"><span class="ask-text" data-i18n="page.shell.enjoying_lab_mate_join">Enjoying Lab Mate? Join our Discord to share your ideas and see what we add next</span><button class="ask-join" id="ask-join" data-i18n="page.shell.ask-join">Join Our Discord</button><button class="ask-later" id="ask-later" title="Hide until next start" data-i18n="page.shell.ask-later" data-i18n-title="page.shell.hide_until_next_start.tip">Not now</button></div>
+    <footer class="foot" id="foot" data-i18n="page.shell.foot">Reads the game's log · Looks at the game once each time you press the Fate Cards key · Never presses keys or clicks · Waits in the tray while the game is closed</footer>
+  </div>
+</div>
+<div class="welcome hidden" id="fate-teach">
+  <div class="welcome-box teach-box">
+    <div class="welcome-sub" data-i18n="page.fate-teach.fate_cards">Fate Cards</div>
+    <div class="welcome-title" data-i18n="page.fate-teach.pick_the_best_fate">Pick the best Fate card in one click</div>
+    <div class="teach-scenes" aria-hidden="true">
+      <div class="teach-scene">
+        <div class="teach-label" data-i18n="page.fate-teach.at_a_cauldron">At a cauldron</div>
+        <div class="teach-row">
+          <div class="tc grey"><img src="fates/cards/Avalanche.png" alt=""><span class="tc-stars">+5c</span></div>
+          <div class="tc gold pick"><img src="fates/cards/Bloodthirsty.png" alt=""><span class="tc-stars">+40c</span><span class="tc-tag" data-i18n="page.fate-teach.pick">Pick</span></div>
+          <div class="tc blue"><img src="fates/cards/Alchemist.png" alt=""><span class="tc-stars">+15c</span></div>
+        </div>
+        <div class="teach-do" data-i18n-html="page.fate-teach.do_cauldron"><span class="teach-key k1">Ctrl</span> + click the gold frame <span class="teach-total">~180c map total</span></div>
+        <svg class="teach-cursor cur1" viewBox="0 0 16 24"><path d="M1 1 L1 19 L6 14.5 L9.5 22 L12.5 20.6 L9 13.4 L15 13.4 Z"/></svg>
+      </div>
+      <div class="teach-scene">
+        <div class="teach-label" data-i18n="page.fate-teach.at_the_boss">At the boss</div>
+        <div class="teach-slots"><span class="ts s1"><img src="fates/cards/Doomsayer.png" alt=""></span><span class="ts s2"><img src="fates/cards/Tempest.png" alt=""></span><span class="ts s3"><img src="fates/cards/Dryad.png" alt=""></span></div>
+        <div class="teach-confirm" data-i18n="page.fate-teach.confirm">Confirm</div>
+        <div class="teach-row hand">
+          <div class="tc h1"><img src="fates/cards/Doomsayer.png" alt=""></div>
+          <div class="tc h2"><img src="fates/cards/Tempest.png" alt=""></div>
+          <div class="tc h3"><img src="fates/cards/Dryad.png" alt=""></div>
+        </div>
+        <div class="teach-do" data-i18n-html="page.fate-teach.do_boss">Press <span class="teach-key k2">Ctrl</span>, click the gold frame, press again for the next</div>
+      </div>
+    </div>
+    <ol class="teach-steps">
+      <li data-i18n-html="page.fate-teach.step1"><b>Press the Fate Cards key (Ctrl)</b> and click the card in the <b>gold frame</b></li>
+      <li data-i18n-html="page.fate-teach.step2">At the boss, <b>press the Fate Cards key again for each card</b>: it frames the next one to place, then <b>Confirm</b></li>
+      <li data-i18n-html="page.fate-teach.step3">Lab Mate looks once each time you press the Fate Cards key, as GGG's overlay rules ask, and never clicks for you</li>
+    </ol>
+    <button class="welcome-go" id="fate-teach-go" data-i18n="page.fate-teach.fate-teach-go">Got it</button>
+  </div>
+</div>
+<div class="welcome hidden" id="whats-new"><div class="welcome-box news-box" id="whats-new-box"></div></div>
+<div class="welcome hidden" id="help-ask">
+  <div class="welcome-box help-box">
+    <div class="welcome-sub">Lab Mate</div>
+    <div class="welcome-title" data-i18n="page.help-ask.help_us_build_whats">Help us build what's next</div>
+    <p class="welcome-lead" data-i18n="page.help-ask.lead">Your game's log file (Client.txt) helps us build our next tools for Path of Exile 1 and 2. Sharing it takes about a minute</p>
+    <div class="help-points">
+      <div class="help-point"><b data-i18n="page.help-ask.only_the_zone_lines">Only the zone lines</b><span data-i18n="page.help-ask.your_browser_keeps_the">Your browser keeps the lines about zones you entered and throws the rest away before anything is sent</span></div>
+      <div class="help-point"><b data-i18n="page.help-ask.no_chat_no_names">No chat, no names</b><span data-i18n="page.help-ask.whispers_chat_and_character">Whispers, chat and character names never leave your PC</span></div>
+      <div class="help-point"><b data-i18n="page.help-ask.you_see_it_first">You see it first</b><span data-i18n="page.help-ask.the_page_shows_exactly">The page shows exactly what will be sent before you press Submit</span></div>
+    </div>
+    <button class="welcome-go" id="help-go" data-i18n="page.help-ask.help-go">Help out</button>
+    <button class="link-button help-later" id="help-later" data-i18n="page.help-ask.help-later">Not now</button>
+  </div>
+</div>
+<div class="welcome hidden" id="welcome">
+  <div class="welcome-box">
+    <div class="welcome-title" data-i18n="page.welcome.welcome_to_lab_mate">Welcome to Lab Mate</div>
+    <p class="welcome-lead" data-i18n="page.welcome.lead">Lab Mate shows you today's Labyrinth, the route through it, and where to go in each room, right on your game screen</p>
+    <div class="welcome-sub" data-i18n="page.welcome.put_the_overlay_where">Put the overlay where you like</div>
+    <div class="move-demo" aria-hidden="true">
+      <div class="md-scene">
+        <div class="md-game"></div>
+        <div class="md-overlay"><div class="md-card" data-i18n-html="page.welcome.demo_card"><b>&#8598; NW</b> Door to Sepulchre Annex<span>In this room: golden door</span></div><svg class="md-cursor" viewBox="0 0 16 24"><path d="M1 1 L1 19 L6 14.5 L9.5 22 L12.5 20.6 L9 13.4 L15 13.4 Z"/></svg></div>
+        <div class="md-alt">Alt</div>
+        <div class="md-wheel"><svg viewBox="0 0 24 34"><rect x="2" y="2" width="20" height="30" rx="10"/><line class="md-wheel-line" x1="12" y1="8" x2="12" y2="14"/></svg></div>
+      </div>
+      <div class="md-steps"><span class="md-s1" data-i18n-html="page.welcome.demo_step1"><b>1</b> Hold Alt in the game: it turns green</span><span class="md-s2" data-i18n-html="page.welcome.demo_step2"><b>2</b> Drag it to move it</span><span class="md-s3" data-i18n-html="page.welcome.demo_step3"><b>3</b> Scroll to make it bigger or smaller</span></div>
+    </div>
+    <div class="promise"><svg class="promise-mark" viewBox="0 0 48 56" aria-hidden="true"><path d="M24 3 L44 10 V27 C44 40 35 49 24 53 C13 49 4 40 4 27 V10 Z"/><path class="promise-tick" d="M15 28 L22 35 L34 21"/></svg><div class="promise-words"><div class="promise-by" data-i18n="page.welcome.the_first_mate_labs">The First Mate Labs promise</div><div class="promise-title" data-i18n="page.welcome.your_game_and_your">Your game and your PC stay yours</div><div class="promise-text" data-i18n="page.welcome.we_only_get_what">We only get what helps us fix Lab Mate. Never your name, your account or your files</div><div class="promise-more"><span data-i18n="page.welcome.never_touches_the_games">Never touches the game's memory or files</span><span data-i18n="page.welcome.never_presses_keys_or">Never presses keys or clicks</span><span data-i18n="page.welcome.looks_at_your_screen">Looks at your screen only when you press the Fate Cards key (Ctrl)</span></div></div></div>
+    <div class="welcome-sub" data-i18n="page.welcome.your_setup">Your setup</div>
+    <div id="welcome-checks"></div>
+    <p class="welcome-foot" data-i18n="page.welcome.lab_mate_starts_with">Lab Mate starts with Windows and waits in the tray by the clock (under the ^ if Windows hides it). It wakes when you start Path of Exile. You can see this again any time under Setup check</p>
+    <button class="welcome-go" id="welcome-go" data-i18n="page.welcome.welcome-go">Start Using Lab Mate</button>
+  </div>
+</div>
+<script src="i18n.js"></script>
+<script src="fmbanner.js"></script>
+<script src="labmate.js"></script>
+<script src="feedback.js"></script>
+<script src="help.js"></script>
+<script src="fate-runs.js"></script>
+</body>
+</html>

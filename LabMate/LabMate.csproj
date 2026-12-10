@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>LabMate</AssemblyName>
+    <RootNamespace>LabMate</RootNamespace>
+    <Product>Lab Mate</Product>
+    <AssemblyTitle>Lab Mate</AssemblyTitle>
+    <Version>1.0.17</Version>
+    <ApplicationIcon>labmate.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\FirstMate\FmUpdateTrust.cs;..\FirstMate\FmUpdateStatement.cs" Link="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="labmate.ico" LogicalName="labmate.ico" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <None Update="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Remove="wwwroot\i18n\README.md" />
+  </ItemGroup>
+</Project>

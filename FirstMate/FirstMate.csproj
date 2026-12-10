@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>FirstMateBeta</AssemblyName>
+    <RootNamespace>LabMate</RootNamespace>
+    <Product>First Mate</Product>
+    <AssemblyTitle>First Mate</AssemblyTitle>
+    <Version>0.99.6</Version>
+    <ApplicationIcon>design\installer\first-mate.ico</ApplicationIcon>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefineConstants>$(DefineConstants);FIRSTMATE_BETA</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\LabMate\*.cs" Link="LabMate\%(Filename)%(Extension)" />
+    <Compile Include="*.cs;Shared\*.cs;itemcheck\*.cs" />
+    <EmbeddedResource Include="design\installer\first-mate.ico" LogicalName="labmate.ico" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <None Include="..\LabMate\wwwroot\**\*" Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="page\**\*" Link="wwwroot\extra\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

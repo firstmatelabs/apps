@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Authors>First Mate Labs</Authors>
+    <Company>First Mate Labs LLC</Company>
+    <Copyright>First Mate Labs LLC</Copyright>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>
