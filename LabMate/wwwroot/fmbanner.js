@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 window.fmBanner = () => {
   const D = "M285 513L410 433L455 443L518 405L540 448L605 493L675 493L720 448L715 413L800 353L865 358L930 353L978 306L850 206L920 153L1030 238";
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;

@@ -1,7 +1,7 @@
-using System.Drawing.Imaging;
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Globalization;
 using System.Security.Cryptography;
-using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace LabMate;
@@ -35,7 +35,7 @@ sealed partial class MainForm
         return string.Create(CultureInfo.InvariantCulture, $"{s.Bounds.Width}x{s.Bounds.Height}@{Math.Round(g.DpiX / 96.0 * 100)}%");
     }
 
-        public void ReportProblem(string code, string message, object? details = null, Bitmap? cutout = null, string? sameAs = null)
+        public void ReportProblem(string code, string message, object? details = null, string? sameAs = null)
     {
 
         message = PathScrub.Clean(message);
@@ -59,24 +59,6 @@ sealed partial class MainForm
             }
             problemSent[key] = DateTime.UtcNow;
         }
-        string? shot = null;
-        if (cutout is not null)
-        {
-            try
-            {
-                var k = Math.Min(1.0, 480.0 / Math.Max(1, cutout.Width));
-                using var small = new Bitmap(cutout, new Size(Math.Max(1, (int)(cutout.Width * k)), Math.Max(1, (int)(cutout.Height * k))));
-                using var png = new MemoryStream();
-                small.Save(png, ImageFormat.Png);
-                if (png.Length < 200 * 1024)
-                {
-                    shot = Convert.ToBase64String(png.ToArray());
-                }
-            }
-            catch (Exception e) when (e is ArgumentException or ExternalException or InvalidOperationException)
-            {
-            }
-        }
         var body = new
         {
             install = InstallId(),
@@ -85,7 +67,6 @@ sealed partial class MainForm
             message = message.Length > 300 ? message[..300] : message,
             details = JsonDocument.Parse(detailsJson).RootElement.Clone(),
             screen = ScreenText(),
-            shot,
         };
         log.Write($"Problem report: {code}: {body.message}");
         _ = feed.PostJson("problem", body);
@@ -123,7 +104,7 @@ sealed partial class MainForm
             using var doc = JsonDocument.Parse(File.ReadAllText(file));
             var r = doc.RootElement;
             File.Delete(file);
-            ReportProblem("crash", r.GetProperty("message").GetString() ?? "crash", new { where = "background", stack = r.GetProperty("stack").GetString() }, null, r.GetProperty("top").GetString());
+            ReportProblem("crash", r.GetProperty("message").GetString() ?? "crash", new { where = "background", stack = r.GetProperty("stack").GetString() }, r.GetProperty("top").GetString());
         }
         catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException or KeyNotFoundException or InvalidOperationException)
         {
@@ -160,10 +141,12 @@ sealed partial class MainForm
 
         public string? MapBetaInvite()
     {
+
         if (flags?.RootElement is { ValueKind: JsonValueKind.Object } r && r.TryGetProperty("mapBetaInvite", out var v) && v.ValueKind == JsonValueKind.String
-            && v.GetString() is { } s && (s.StartsWith("https://discord.gg/", StringComparison.Ordinal) || s.StartsWith("https://discord.com/invite/", StringComparison.Ordinal)))
+            && Uri.TryCreate(v.GetString(), UriKind.Absolute, out var link) && link.Scheme == Uri.UriSchemeHttps && link.UserInfo.Length == 0 && link.IsDefaultPort
+            && (link.Host.Equals("discord.gg", StringComparison.OrdinalIgnoreCase) || (link.Host.Equals("discord.com", StringComparison.OrdinalIgnoreCase) && link.AbsolutePath.StartsWith("/invite/", StringComparison.Ordinal))))
         {
-            return s;
+            return link.AbsoluteUri;
         }
         return null;
     }

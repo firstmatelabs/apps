@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
@@ -45,7 +47,8 @@ sealed partial class MainForm
         if (arrowWant && arrowShown && !ArrowWalking())
         {
             arrowStill = true;
-            ArrowHide(who + " is talking, until he walks");
+
+            ArrowHide((PlayGameName(who) ?? "Someone") + " is talking, until he walks");
         }
     }
 

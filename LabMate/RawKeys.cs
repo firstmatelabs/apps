@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Runtime.InteropServices;
 
 namespace LabMate;
@@ -14,14 +16,26 @@ sealed class RawKeys : NativeWindow, IDisposable
     public RawKeys()
     {
         CreateHandle(new CreateParams { Parent = new IntPtr(-3) });
-        var device = new RawInputDevice { UsagePage = 0x01, Usage = 0x06, Flags = 0x100 , Target = Handle };
-        if (!RegisterRawInputDevices([device], 1, (uint)Marshal.SizeOf<RawInputDevice>()))
-        {
-            Failed = true;
-        }
+        Failed = !Listen(true);
     }
 
     public bool Failed { get; }
+
+        public bool Listen(bool on)
+    {
+        var device = on
+            ? new RawInputDevice { UsagePage = 0x01, Usage = 0x06, Flags = 0x100 , Target = Handle }
+            : new RawInputDevice { UsagePage = 0x01, Usage = 0x06, Flags = 0x1 , Target = IntPtr.Zero };
+        var done = RegisterRawInputDevices([device], 1, (uint)Marshal.SizeOf<RawInputDevice>());
+        if (!on)
+        {
+            lock (gate)
+            {
+                down.Clear();
+            }
+        }
+        return done;
+    }
 
         public static bool IsDown(int vkey)
     {

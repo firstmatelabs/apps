@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Net.Http;
@@ -17,6 +19,10 @@ static class ReportSender
 
     public static async Task<bool> Send(string folder, string api, string? token, string install, string version, Action<string> log)
     {
+        if (!Program.Official)
+        {
+            return false;
+        }
         await One.WaitAsync();
         try
         {

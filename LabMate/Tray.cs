@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
@@ -95,6 +97,7 @@ sealed partial class MainForm
         {
             SetStartWithWindows(settings.StartWithWindows);
         }
+        KeysHeard(false);
 
         try
         {
@@ -211,11 +214,7 @@ sealed partial class MainForm
         bool GameRunningNow()
     {
 
-#if FIRSTMATE_BETA
-        if (Process.GetProcessesByName("FirstMateBeta").Length > 0)
-#else
-        if (Process.GetProcessesByName("FirstMateBeta").Length > 0)
-#endif
+        if (SleepsFor.Any(name => Process.GetProcessesByName(name).Length > 0))
         {
             return false;
         }
@@ -266,6 +265,7 @@ sealed partial class MainForm
     {
         asleep = false;
         log.Write("The game is running: Lab Mate is awake");
+        KeysHeard(true);
         StartPage();
         ResumePage();
         if (pageReady)
@@ -281,6 +281,7 @@ sealed partial class MainForm
     {
         asleep = true;
         log.Write("The game is closed: Lab Mate is asleep");
+        KeysHeard(false);
         tick.Stop();
         if (!Visible)
         {
@@ -352,8 +353,29 @@ sealed partial class MainForm
         ShowWindow(Handle, 4);
     }
 
+        void KeysHeard(bool on)
+    {
+#if !FIRSTMATE_BETA
+        if (rawKeys is { Failed: false } keys && !keys.Listen(on))
+        {
+            log.Write("Raw keyboard input could not be " + (on ? "started" : "stopped"));
+        }
+#endif
+    }
+
+    #if FIRSTMATE_BETA
+    static readonly string[] SleepsFor = [];
+#else
+    static readonly string[] SleepsFor = ["FirstMateBeta"];
+#endif
+
         void SetStartWithWindows(bool on)
     {
+
+        if (!Program.Official || !Program.Installed)
+        {
+            return;
+        }
         try
         {
             using var key = Registry.CurrentUser.CreateSubKey(RunKey);

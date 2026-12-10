@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -71,7 +73,8 @@ sealed partial class MainForm
                 {
                     BeginInvoke(() =>
                     {
-                        log.Write("Build Planner: " + e.ChangeType.ToString().ToLowerInvariant() + " " + e.Name + ", the list is read again");
+
+                        log.Write("Build Planner: a .build file " + e.ChangeType.ToString().ToLowerInvariant() + ", the list is read again");
                         PlannerGameSeen();
                     });
                 }

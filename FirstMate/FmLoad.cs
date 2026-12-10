@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.InteropServices;
@@ -8,20 +10,7 @@ namespace LabMate;
 
 sealed partial class MainForm
 {
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    struct LoadDisplay
-    {
-        public int Size;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Name;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Text;
-        public int Flags;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Id;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Key;
-    }
 
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevicesW(string? device, uint n, ref LoadDisplay d, uint flags);
-
-    System.Windows.Forms.Timer? loadTimer;
     readonly string loadKey = DateTime.UtcNow.ToString("yyyyMMddHHmmss", System.Globalization.CultureInfo.InvariantCulture);
     readonly List<double> loadGrab = [], loadRead = [], loadGrabMid = [], loadReadMid = [], loadCpu = [];
     double loadGrabMost, loadReadMost, loadCost;
@@ -31,7 +20,6 @@ sealed partial class MainForm
     bool loadBusy;
     string loadScreen = "";
     bool loadHdr;
-    (string Cpu, string Gpu, int Ram)? loadPc;
 
     string LoadDir => Path.Combine(root, "load-send");
 
@@ -45,14 +33,17 @@ sealed partial class MainForm
 
     void LoadStart()
     {
-        loadTimer = new System.Windows.Forms.Timer { Interval = 60000 };
-        loadTimer.Tick += (_, _) => LoadTick();
-        loadTimer.Start();
-        FormClosed += (_, _) =>
+
+        try
         {
-            loadTimer.Dispose();
-            LoadKeep("closed");
-        };
+            if (Directory.Exists(LoadDir))
+            {
+                Directory.Delete(LoadDir, true);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 
     void LoadTick()
@@ -114,7 +105,6 @@ sealed partial class MainForm
             try
             {
                 hdr = FmHdr.Read().Any(x => x.Screen == on && x.On);
-                loadPc ??= LoadPc();
             }
             catch (Exception)
             {
@@ -146,52 +136,9 @@ sealed partial class MainForm
         });
     }
 
-    static (string, string, int) LoadPc()
-    {
-        var cpu = Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "ProcessorNameString", "") as string ?? "";
-        var gpu = "";
-        var d = new LoadDisplay { Size = Marshal.SizeOf<LoadDisplay>() };
-        for (uint i = 0; EnumDisplayDevicesW(null, i, ref d, 0); i++)
-        {
-            if ((d.Flags & 4) != 0 || gpu.Length == 0)
-            {
-                gpu = d.Text;
-            }
-        }
-        return (cpu.Trim(), gpu.Trim(), (int)Math.Round(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1073741824.0));
-    }
-
         void LoadKeep(string end)
     {
-        if (loadMinutes == 0)
-        {
-            return;
-        }
-        int faults;
-        lock (problemSent)
-        {
-            faults = problemSent.Keys.Count(k => k.StartsWith("crash|", StringComparison.Ordinal));
-        }
-        static double R(double v) => Math.Round(v, 1);
-        try
-        {
-            Directory.CreateDirectory(LoadDir);
-            File.WriteAllText(Path.Combine(LoadDir, loadKey + ".json"), JsonSerializer.Serialize(new
-            {
-                key = loadKey, version = Version, minutes = loadMinutes, looks = loadLooksAll, mostLooks = loadMostLooks,
-                grab = R(LoadMid(loadGrabMid)), grabMost = R(loadGrabMost), read = R(LoadMid(loadReadMid)), readMost = R(loadReadMost),
-                cpu = R(LoadMid(loadCpu)), cpuMost = R(loadCpu.Count > 0 ? loadCpu.Max() : 0), mem = loadMem, backOffs = loadBack, faults, end,
-                cost = R(loadCost / loadMinutes), screen = loadScreen, hdr = loadHdr, oneFrame = grabOne,
-                processor = loadPc?.Cpu ?? "", cores = Environment.ProcessorCount, card = loadPc?.Gpu ?? "", ram = loadPc?.Ram ?? 0, windows = Environment.OSVersion.Version.ToString(),
-            }));
-            foreach (var f in new DirectoryInfo(LoadDir).GetFiles("*.json").OrderByDescending(f => f.Name).Skip(60))
-            {
-                f.Delete();
-            }
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-        }
+        _ = (end, loadMinutes, loadLooksAll, loadMostLooks, loadGrabMost, loadReadMost, loadMem, loadCost, loadScreen, loadHdr, loadGrabMid.Count, loadReadMid.Count, loadCpu.Count);
     }
 
 }

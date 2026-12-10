@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -22,7 +24,7 @@ sealed partial class MainForm
         ReportsLeft();
     }
 
-    bool ReportSends => true;
+    bool ReportSends => Program.Official;
     DateTime reportSendAt = DateTime.UtcNow.AddSeconds(20), reportOthersAt = DateTime.MinValue;
     int reportMissed;
     bool reportSending;
@@ -230,7 +232,7 @@ sealed partial class MainForm
             }
             else
             {
-                ReportSay("Sent. Thanks!", ReportTip.Good, 3);
+                ReportSay(Program.Official ? "Sent. Thanks!" : "Saved On This PC", ReportTip.Good, 3);
                 ReportSound();
             }
             if (!File.Exists(Path.Combine(r.Folder, "to-send.txt")))

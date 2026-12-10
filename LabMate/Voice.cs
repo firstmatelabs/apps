@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Diagnostics;
 using System.Media;
 using System.Text;
@@ -32,9 +34,7 @@ sealed partial class MainForm
             if (File.Exists(VoiceFile))
             {
                 using var doc = JsonDocument.Parse(File.ReadAllText(VoiceFile));
-                voiceName = doc.RootElement.TryGetProperty("voice", out var v) ? v.GetString() ?? voiceName : voiceName;
 
-                voiceName = "First Mate voice";
                 voiceVolume = doc.RootElement.TryGetProperty("volume", out var n) ? Math.Clamp(n.GetInt32(), 0, 100) : voiceVolume;
             }
         }

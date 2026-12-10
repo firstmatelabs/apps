@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -174,6 +176,9 @@ sealed partial class MainForm : Form
             feed.FirstMarkSent = () => BeginInvoke(() => { settings.StartCounted = true; settings.Save(settingsFile); });
         }
 
+#if !FIRSTMATE_BETA
+        if (Program.Official)
+        {
         var freshCopy = (freshInstall || justMade || settings.FirstMarkKind == "new") && File.Exists(settingsFile) &&
             (DateTime.UtcNow - File.GetCreationTimeUtc(settingsFile)).TotalHours < 24 && settings.LabRuns == 0;
         var alreadySent = settings.SentDownloadIds.ToList();
@@ -216,6 +221,8 @@ sealed partial class MainForm : Form
             feed.DownloadIdsToSend = downloadIds;
             await feed.SendDownloadNow();
         });
+        }
+#endif
         setup.Refresh();
         Text = WindowTitle;
         using (var icon = typeof(MainForm).Assembly.GetManifestResourceStream("labmate.ico"))
@@ -392,13 +399,18 @@ sealed partial class MainForm : Form
         using var doc = JsonDocument.Parse(json);
         var msg = doc.RootElement;
         var extra = false;
-        if (!readyMarked && msg.TryGetProperty("type", out var firstType) && firstType.GetString() == "ready")
+
+        if (msg.ValueKind != JsonValueKind.Object || !msg.TryGetProperty("type", out var fateKind) || fateKind.ValueKind != JsonValueKind.String)
+        {
+            return;
+        }
+        if (!readyMarked && fateKind.GetString() == "ready")
         {
             readyMarked = true;
             Program.Mark("ready");
             StartupDone();
         }
-        if (FateMessage(msg.TryGetProperty("type", out var fateKind) ? fateKind.GetString() ?? "" : "", msg))
+        if (FateMessage(fateKind.GetString() ?? "", msg))
         {
             return;
         }
@@ -1761,6 +1773,10 @@ sealed partial class MainForm : Form
         try
         {
             var comma = dataUrl.IndexOf(',', StringComparison.Ordinal);
+            if (comma < 0 || !dataUrl.StartsWith("data:image/png", StringComparison.Ordinal))
+            {
+                throw new FormatException("not a picture from the page");
+            }
             var safe = new string([.. name.Where(ch => char.IsLetterOrDigit(ch) || ch is '-' or '_')]);
             var folder = Path.Combine(root, "pictures");
             Directory.CreateDirectory(folder);

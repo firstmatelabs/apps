@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Text.Json;
 
 namespace LabMate;
@@ -182,7 +184,7 @@ sealed partial class MainForm
             game = z is null ? zoneGame : zoneEntryGame,
             words = Text(message, "words", 200),
             marks,
-        }, null, "guide|" + id + "|" + Text(message, "words", 200));
+        }, "guide|" + id + "|" + Text(message, "words", 200));
         log.Write("Guide step flagged as wrong: " + id);
         return true;
     }

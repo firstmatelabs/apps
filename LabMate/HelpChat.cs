@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -6,6 +8,14 @@ namespace LabMate;
 
 sealed partial class MainForm
 {
+        partial void SignInPass(ref string? pass);
+
+    string? SignIn()
+    {
+        string? pass = null;
+        SignInPass(ref pass);
+        return pass;
+    }
 
     bool HelpMessage(string type, JsonElement msg)
     {
@@ -43,7 +53,7 @@ sealed partial class MainForm
     async Task HelpStatus()
     {
         var ready = false;
-        if (await feed.GetText("help/status?install=" + Uri.EscapeDataString(InstallId())) is { } text)
+        if (await feed.GetText("help/status?install=" + Uri.EscapeDataString(InstallId()), SignIn()) is { } text)
         {
             try
             {
@@ -67,7 +77,8 @@ sealed partial class MainForm
         }
 
         var tail = LastBytes(PathScrub.Clean(string.Join("\n", log.Tail(200))), 18000);
-        var looks = LastBytes(string.Join("\n", log.Tail(400).Where(l => l.Contains("Fate", StringComparison.Ordinal)).TakeLast(10)), 3000);
+
+        var looks = LastBytes(PathScrub.Clean(string.Join("\n", log.Tail(400).Where(l => l.Contains("Fate", StringComparison.Ordinal)).TakeLast(10))), 3000);
         return new
         {
             setup = LastBytes(PathScrub.Clean(setupText.ToString()), 3500),
@@ -75,7 +86,7 @@ sealed partial class MainForm
             settings = $"fates {settings.Fates}, fate key {settings.FateKey}, trade {settings.FateTrade}, overlay {settings.Overlay}, voice {settings.Voice}, dark shrines {settings.ShrineRoute}, start with Windows {settings.StartWithWindows}",
             screen = ScreenText(),
             labStatus = LastBytes(idle, 1500),
-            lastFateLooks = PathScrub.Clean(looks),
+            lastFateLooks = looks,
         };
     }
 
@@ -102,7 +113,7 @@ sealed partial class MainForm
         {
             using var messages = JsonDocument.Parse(messagesJson);
             var body = new { install = InstallId(), version = SentVersion, messages = messages.RootElement.Clone(), context = HelpContext() };
-            var answer = await feed.PostText("help", body);
+            var answer = await feed.PostText("help", body, SignIn());
             if (answer is not null)
             {
                 using var doc = JsonDocument.Parse(answer);

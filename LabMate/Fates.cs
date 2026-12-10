@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
@@ -158,7 +160,7 @@ sealed partial class MainForm
     {
         if (FateValues.PricesStale)
         {
-            _ = FateValues.RefreshPrices(feed.GetText, Path.Combine(root, "fate-prices.json"), log.Write).ContinueWith(_ => FateRules.ValuesChanged(), TaskScheduler.Default);
+            _ = FateValues.RefreshPrices(path => feed.GetText(path), Path.Combine(root, "fate-prices.json"), log.Write).ContinueWith(_ => FateRules.ValuesChanged(), TaskScheduler.Default);
         }
     }
 

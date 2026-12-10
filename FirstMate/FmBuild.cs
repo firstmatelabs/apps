@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
@@ -38,7 +40,7 @@ sealed partial class MainForm
                         try
                         {
                             using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-                            http.DefaultRequestHeaders.UserAgent.ParseAdd("FirstMate/1.0");
+                            http.DefaultRequestHeaders.UserAgent.ParseAdd("FirstMate/" + Version);
                             fetched = (await http.GetStringAsync("https://pobb.in/" + id + "/raw")).Trim();
                         }
                         catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException or InvalidOperationException)
@@ -204,12 +206,19 @@ sealed partial class MainForm
         return groups;
     }
 
+        static XElement? BuildXmlRoot(string xml)
+    {
+        using var text = new StringReader(xml);
+        using var reader = System.Xml.XmlReader.Create(text, new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null });
+        return XDocument.Load(reader).Root;
+    }
+
     object? BuildView(string xml, string game)
     {
         XElement? root;
         try
         {
-            root = XDocument.Parse(xml).Root;
+            root = BuildXmlRoot(xml);
         }
         catch (System.Xml.XmlException)
         {
@@ -321,7 +330,7 @@ sealed partial class MainForm
         XElement? rootEl = null;
         try
         {
-            rootEl = xml is null ? null : XDocument.Parse(xml).Root;
+            rootEl = xml is null ? null : BuildXmlRoot(xml);
         }
         catch (System.Xml.XmlException)
         {

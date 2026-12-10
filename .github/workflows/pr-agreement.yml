@@ -1,0 +1,19 @@
+name: Pull request agreement
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+permissions: {}
+jobs:
+  agreement:
+    runs-on: ubuntu-latest
+    steps:
+      - name: The CONTRIBUTING.md box is ticked
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s' "$BODY" | grep -qiE '^[[:space:]]*[-*] \[x\] I agree to CONTRIBUTING\.md'; then
+            echo "Agreed."
+          else
+            echo "::error::Tick the 'I agree to CONTRIBUTING.md' box in the pull request text."
+            exit 1
+          fi

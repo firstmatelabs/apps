@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -139,6 +141,8 @@ sealed partial class MainForm
         }
         set => fm.Pass = value is null || !Program.Official ? null : Convert.ToBase64String(System.Security.Cryptography.ProtectedData.Protect(System.Text.Encoding.UTF8.GetBytes(value), null, System.Security.Cryptography.DataProtectionScope.CurrentUser));
     }
+
+        partial void SignInPass(ref string? pass) => pass = FmToken;
 
     string FmFile => Path.Combine(root, "first-mate-beta.json");
 
@@ -633,7 +637,10 @@ sealed partial class MainForm
     {
         _ = core.AddScriptToExecuteOnDocumentCreatedAsync(
             "window.addEventListener('DOMContentLoaded', () => { const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'extra/extra.css'; document.head.append(c);" +
-            " const s = document.createElement('script'); s.src = 'extra/extra.js'; document.body.append(s);" +
+
+            (File.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot", "extra", "extra-data.js"))
+                ? " const d = document.createElement('script'); d.src = 'extra/extra-data.js'; d.async = false; document.body.append(d);" : "") +
+            " const s = document.createElement('script'); s.src = 'extra/extra.js'; s.async = false; document.body.append(s);" +
 
             (File.Exists(Path.Combine(AppContext.BaseDirectory, "wwwroot", "extra", "themes", "gilded.css"))
                 ? " try { let n = 'gilded'; try { const k = (JSON.parse(localStorage.getItem('fmLook') || '{}') || {}).theme; if (k === 'classic' || k === 'clear-game' || k === 'game') n = k; } catch (e) { }" +
@@ -1170,7 +1177,20 @@ sealed partial class MainForm
         }
     }
 
-    static readonly HttpClient FmHttp = FastConnect.Client(TimeSpan.FromSeconds(15));
+    static readonly HttpClient FmHttp = FmClient();
+
+        static HttpClient FmClient()
+    {
+        var client = new HttpClient(new OfficialOnly(FastConnect.Handler()), true) { Timeout = TimeSpan.FromSeconds(15) };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("LabMate/" + (typeof(MainForm).Assembly.GetName().Version?.ToString(3) ?? "0"));
+        return client;
+    }
+
+    sealed class OfficialOnly(HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Program.Official ? base.SendAsync(request, cancellationToken) : throw new HttpRequestException(Program.UnofficialLine);
+    }
 
         async Task<string?> FmPost(string path, object body)
     {
@@ -1319,7 +1339,7 @@ sealed partial class MainForm
             from = z?.From ?? cameFrom ?? "",
             game = z is null ? zoneGame : zoneEntryGame,
             words,
-        }, null, $"{kind}|{z?.Seed ?? hereSeed}");
+        }, $"{kind}|{z?.Seed ?? hereSeed}");
         log.Write($"Zone plan problem sent: {kind}, {z?.Area ?? hereArea}");
     }
 }

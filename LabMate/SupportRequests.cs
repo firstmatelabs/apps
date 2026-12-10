@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Globalization;
 using System.Text.Json;
 
@@ -7,7 +9,6 @@ sealed partial class MainForm
 {
     System.Windows.Forms.Timer? requestsTimer;
     bool requestsChecked;
-    static readonly HttpClient RequestsHttp = FastConnect.Client(TimeSpan.FromSeconds(20));
 
     void StartRequests()
     {
@@ -18,23 +19,21 @@ sealed partial class MainForm
 
         async Task CheckRequests(bool forPage)
     {
-        string? json = null;
+
+        var json = await feed.GetText("requests?install=" + Uri.EscapeDataString(InstallId()), SignIn());
         try
         {
-            json = await RequestsHttp.GetStringAsync(new Uri(feed.Api + "requests?install=" + Uri.EscapeDataString(InstallId())));
-        }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidOperationException or UriFormatException)
-        {
-            if (forPage)
+
+            using var doc = json is null ? null : JsonDocument.Parse(json);
+            if (doc is null || doc.RootElement.ValueKind != JsonValueKind.Object)
             {
-                Post(new { type = "requests", ok = false });
+                if (forPage)
+                {
+                    Post(new { type = "requests", ok = false });
+                }
+                return;
             }
-            return;
-        }
-        PostRaw("requests", json);
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
+            PostRaw("requests", json!);
             if (!doc.RootElement.TryGetProperty("requests", out var list) || list.ValueKind != JsonValueKind.Array)
             {
                 return;
@@ -65,18 +64,22 @@ sealed partial class MainForm
         catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
         {
             log.Write("Support requests: " + e.Message);
+            if (forPage && e is JsonException)
+            {
+                Post(new { type = "requests", ok = false });
+            }
         }
     }
 
     async Task AnswerRequest(int id, bool solved)
     {
-        await feed.PostJson("requests/answer", new { install = InstallId(), id, solved, version = SentVersion });
+        await feed.PostJson("requests/answer", new { install = InstallId(), id, solved, version = SentVersion }, SignIn());
         await CheckRequests(true);
     }
 
     async Task SendCaseMessage(int id, string text)
     {
-        var sent = await feed.PostJson("requests/message", new { install = InstallId(), id, text = text.Length > 1500 ? text[..1500] : text });
+        var sent = await feed.PostJson("requests/message", new { install = InstallId(), id, text = text.Length > 1500 ? text[..1500] : text }, SignIn());
         if (!sent)
         {
             Post(new { type = "casemessagefailed" });

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -185,7 +187,7 @@ sealed partial class MainForm
             {
                 return null;
             }
-            var items = XDocument.Parse(xml).Root?.Element("Items");
+            var items = BuildXmlRoot(xml)?.Element("Items");
             var slot = items?.Descendants("Slot").FirstOrDefault(s => (string?)s.Attribute("name") == "Weapon 1" && (string?)s.Attribute("itemId") is { Length: > 0 } id && id != "0");
             var item = slot is null ? null : items!.Elements("Item").FirstOrDefault(i => (string?)i.Attribute("id") == (string?)slot.Attribute("itemId"));
             if (item is null)

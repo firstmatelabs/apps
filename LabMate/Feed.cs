@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -417,7 +419,21 @@ sealed class Feed : IDisposable
 
         public string Api => new Uri(home).GetLeftPart(UriPartial.Authority) + "/api/";
 
-        public async Task<bool> PostJson(string path, object body)
+        HttpRequestMessage Request(HttpMethod how, string path, object? body, string? signIn)
+    {
+        var request = new HttpRequestMessage(how, Api + path);
+        if (body is not null)
+        {
+            request.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json");
+        }
+        if (!string.IsNullOrEmpty(signIn))
+        {
+            request.Headers.Add("x-fm-token", signIn);
+        }
+        return request;
+    }
+
+        public async Task<bool> PostJson(string path, object body, string? signIn = null)
     {
         if (!Program.Official)
         {
@@ -425,8 +441,8 @@ sealed class Feed : IDisposable
         }
         try
         {
-            using var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json");
-            using var answer = await http.PostAsync(Api + path, content);
+            using var request = Request(HttpMethod.Post, path, body, signIn);
+            using var answer = await http.SendAsync(request);
             return answer.IsSuccessStatusCode;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidOperationException)
@@ -436,7 +452,7 @@ sealed class Feed : IDisposable
         }
     }
 
-        public async Task<string?> PostText(string path, object body)
+        public async Task<string?> PostText(string path, object body, string? signIn = null)
     {
         if (!Program.Official)
         {
@@ -444,9 +460,9 @@ sealed class Feed : IDisposable
         }
         try
         {
-            using var content = new StringContent(System.Text.Json.JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json");
+            using var request = Request(HttpMethod.Post, path, body, signIn);
             using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(60));
-            using var answer = await http.PostAsync(Api + path, content, cancel.Token);
+            using var answer = await http.SendAsync(request, cancel.Token);
             var text = await answer.Content.ReadAsStringAsync(cancel.Token);
             if (!answer.IsSuccessStatusCode)
             {
@@ -474,7 +490,7 @@ sealed class Feed : IDisposable
         return one.Length > 200 ? one[..200] : one;
     }
 
-        public async Task<string?> GetText(string path)
+        public async Task<string?> GetText(string path, string? signIn = null)
     {
         if (!Program.Official)
         {
@@ -482,7 +498,8 @@ sealed class Feed : IDisposable
         }
         try
         {
-            using var answer = await http.GetAsync(Api + path);
+            using var request = Request(HttpMethod.Get, path, null, signIn);
+            using var answer = await http.SendAsync(request);
             return answer.IsSuccessStatusCode ? await answer.Content.ReadAsStringAsync() : null;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidOperationException)

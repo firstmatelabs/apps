@@ -8,7 +8,7 @@
     <RootNamespace>LabMate</RootNamespace>
     <Product>First Mate</Product>
     <AssemblyTitle>First Mate</AssemblyTitle>
-    <Version>0.99.6</Version>
+    <Version>0.99.10</Version>
     <ApplicationIcon>design\installer\first-mate.ico</ApplicationIcon>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

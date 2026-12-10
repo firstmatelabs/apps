@@ -1,3 +1,5 @@
+// Copyright (c) 2026 First Mate Labs LLC
+// SPDX-License-Identifier: GPL-3.0-only. See LICENSE and NOTICE.md at the top of the repository.
 using Velopack;
 
 namespace LabMate;
@@ -16,6 +18,9 @@ static partial class Program
     internal static void Mark(string what) => Marked(what);
 
         public static bool Official => false;
+
+        public static bool Installed { get; } =
+        new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar)).Name.Equals("current", StringComparison.OrdinalIgnoreCase);
 
         public const string UnofficialLine = "Unofficial build: zone layouts need the official build from firstmate.gg";
 
@@ -75,7 +80,7 @@ static partial class Program
         {
             log.Write("Fault in the window: " + e.Exception);
             var stack = PathScrub.Clean(e.Exception.StackTrace ?? "");
-            MainForm.Current?.ReportProblem("crash", e.Exception.GetType().Name + ": " + e.Exception.Message, new { where = "window", stack = stack.Length > 2800 ? stack[..2800] : stack }, null, MainForm.CrashKey(e.Exception));
+            MainForm.Current?.ReportProblem("crash", e.Exception.GetType().Name + ": " + e.Exception.Message, new { where = "window", stack = stack.Length > 2800 ? stack[..2800] : stack }, MainForm.CrashKey(e.Exception));
         };
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {

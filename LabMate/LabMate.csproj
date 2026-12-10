@@ -8,7 +8,7 @@
     <RootNamespace>LabMate</RootNamespace>
     <Product>Lab Mate</Product>
     <AssemblyTitle>Lab Mate</AssemblyTitle>
-    <Version>1.0.17</Version>
+    <Version>1.0.18</Version>
     <ApplicationIcon>labmate.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
@@ -17,6 +17,5 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4258.31" />
     <PackageReference Include="Velopack" Version="1.2.161" />
     <None Update="wwwroot\**\*" CopyToOutputDirectory="PreserveNewest" />
-    <None Remove="wwwroot\i18n\README.md" />
   </ItemGroup>
 </Project>
